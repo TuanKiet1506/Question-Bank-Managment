@@ -360,3 +360,46 @@ class Exam:
 
     def __repr__(self):
         return f"Exam {self.id}: {self.ten_de} ({len(self.danh_sach_cau)} câu, seed={self.seed})"
+
+
+class Result:
+    """Kết quả của một lượt làm bài."""
+
+    def __init__(self, id, exam_id, thi_sinh, diem=0.0, chi_tiet=None, thoi_gian=""):
+        self.id = id
+        self.exam_id = exam_id
+        self.thi_sinh = thi_sinh
+        self.diem = diem
+        self.chi_tiet = chi_tiet if chi_tiet is not None else []
+        self.thoi_gian = thoi_gian
+
+    def to_dict(self):
+        """Chuyển kết quả thành dữ liệu để ghi JSON."""
+        return {"id": self.id, "exam_id": self.exam_id, "thi_sinh": self.thi_sinh,
+                "diem": self.diem, "chi_tiet": self.chi_tiet, "thoi_gian": self.thoi_gian}
+
+    @staticmethod
+    def from_dict(data):
+        """Tạo kết quả từ dữ liệu JSON."""
+        return Result(data["id"], data["exam_id"], data["thi_sinh"],
+                      data.get("diem", 0.0), data.get("chi_tiet", []),
+                      data.get("thoi_gian", ""))
+
+    def thong_ke_chu_de(self):
+        """Tính tỷ lệ đúng theo chủ đề từ chi_tiet.
+
+        Mỗi dòng chi_tiet cần có topic_id và dung (True/False).
+        """
+        thong_ke = {}
+        for dong in self.chi_tiet:
+            ma = dong.get("topic_id")
+            if not ma:
+                continue
+            if ma not in thong_ke:
+                thong_ke[ma] = {"so_cau": 0, "so_dung": 0, "ty_le_dung": 0.0}
+            thong_ke[ma]["so_cau"] += 1
+            if dong.get("dung"):
+                thong_ke[ma]["so_dung"] += 1
+        for so_lieu in thong_ke.values():
+            so_lieu["ty_le_dung"] = 100 * so_lieu["so_dung"] / so_lieu["so_cau"]
+        return thong_ke

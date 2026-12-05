@@ -29,6 +29,8 @@ class QuestionBank:
     CAC_LOAI_CAU_HOI = {"single", "multiple", "fill"}
     def __init__(self):
         self.subjects = []
+        self.exams = []
+        self.results = []
 
     @staticmethod
     def _kiem_tra_chuoi_bat_buoc(gia_tri, ten_truong):

@@ -26,6 +26,20 @@ pip install -r requirements.txt
 python -m src.main
 ```
 
+Lần chạy đầu tiên, chương trình tạo ba tài khoản mẫu trong `data/accounts.json`:
+
+| Quyền | Tên đăng nhập | Mật khẩu |
+| --- | --- | --- |
+| Admin | `admin` | `admin123` |
+| Giảng viên | `giangvien` | `giangvien123` |
+| Sinh viên | `sinhvien` | `sinhvien123` |
+
+Nên đổi mật khẩu mẫu bằng menu **Tệp → Đổi mật khẩu** sau khi đăng nhập.
+Admin có thể thêm và xóa tài khoản trong trang **Tài khoản**. Giảng viên có thể
+quản lý ngân hàng câu hỏi và xem kết quả. Sinh viên chỉ thấy kết quả mang đúng
+tên đăng nhập của mình. Dữ liệu câu hỏi đang làm việc được lưu ở
+`data/question_bank.json`.
+
 ## 4. Cấu trúc thư mục
 
 ```

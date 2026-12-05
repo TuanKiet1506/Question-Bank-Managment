@@ -11,10 +11,10 @@ from pathlib import Path
 
 # Import các lớp nền tảng từ entities và question_bank
 try:
-    from src.models.entities import Subject, Topic, tao_cau_hoi_tu_dict
+    from src.models.entities import Subject, Topic, Exam, Result, tao_cau_hoi_tu_dict
     from src.services.question_bank import QuestionBank
 except ModuleNotFoundError:
-    from models.entities import Subject, Topic, tao_cau_hoi_tu_dict
+    from models.entities import Subject, Topic, Exam, Result, tao_cau_hoi_tu_dict
     from services.question_bank import QuestionBank
 
 
@@ -72,6 +72,12 @@ def load(duong_dan):
         chu_de = bank.tim_chu_de(cau_hoi_obj.topic_id)
         if chu_de is not None:
             chu_de.them_cau_hoi(cau_hoi_obj)
+
+    # Giữ danh sách đề và kết quả để lần lưu sau không làm mất dữ liệu.
+    for e_dict in data.get('exams', []):
+        bank.exams.append(Exam.from_dict(e_dict))
+    for r_dict in data.get('results', []):
+        bank.results.append(Result.from_dict(r_dict))
             
     return bank
 
@@ -100,8 +106,8 @@ def save(bank, duong_dan):
         'subjects': subjects_list,
         'topics': topics_list,
         'questions': questions_list,
-        'exams': [],
-        'results': []
+        'exams': [de.to_dict() for de in bank.exams],
+        'results': [ket_qua.to_dict() for ket_qua in bank.results]
     }
     
     path = Path(duong_dan)
