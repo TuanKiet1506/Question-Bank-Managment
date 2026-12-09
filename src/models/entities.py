@@ -312,3 +312,94 @@ class Subject:
 
     def __repr__(self):
         return f"Subject {self.id}: {self.ten_mon} ({len(self.chu_de)} chủ đề)"
+
+
+# =============================================================
+# 6) EXAM - Đề thi được sinh ra từ ngân hàng câu hỏi
+# =============================================================
+class Exam:
+    """Một đề thi sinh ra từ QuestionBank theo một ma trận mức độ.
+
+    Phục vụ phần nghiệp vụ tạo đề (services/exam_generator.py).
+
+    Thuộc tính:
+        id            : mã đề (vd "E01")
+        ten_de        : tên đề thi
+        seed          : seed trộn câu/phương án (int hoặc None) -> tái lập được
+        matrix        : ma trận yêu cầu, danh sách spec dạng
+                        {"muc_do":.., "so_cau":.., "subject_id":.., "topic_id":..}
+        danh_sach_cau : danh sách id câu hỏi theo đúng thứ tự trong đề
+    """
+
+    def __init__(self, id, ten_de="Đề kiểm tra", seed=None, matrix=None, danh_sach_cau=None):
+        self.id = id
+        self.ten_de = ten_de
+        self.seed = seed
+        self.matrix = matrix if matrix is not None else []
+        self.danh_sach_cau = danh_sach_cau if danh_sach_cau is not None else []
+
+    def to_dict(self):
+        """Chuyển object -> dict để lưu JSON (đủ để tái lập đề)."""
+        return {
+            "id": self.id,
+            "ten_de": self.ten_de,
+            "seed": self.seed,
+            "matrix": self.matrix,
+            "danh_sach_cau": list(self.danh_sach_cau),
+        }
+
+    @staticmethod
+    def from_dict(data):
+        return Exam(
+            id=data["id"],
+            ten_de=data.get("ten_de", "Đề kiểm tra"),
+            seed=data.get("seed"),
+            matrix=data.get("matrix", []),
+            danh_sach_cau=data.get("danh_sach_cau", []),
+        )
+
+    def __repr__(self):
+        return f"Exam {self.id}: {self.ten_de} ({len(self.danh_sach_cau)} câu, seed={self.seed})"
+
+
+class Result:
+    """Kết quả của một lượt làm bài."""
+
+    def __init__(self, id, exam_id, thi_sinh, diem=0.0, chi_tiet=None, thoi_gian=""):
+        self.id = id
+        self.exam_id = exam_id
+        self.thi_sinh = thi_sinh
+        self.diem = diem
+        self.chi_tiet = chi_tiet if chi_tiet is not None else []
+        self.thoi_gian = thoi_gian
+
+    def to_dict(self):
+        """Chuyển kết quả thành dữ liệu để ghi JSON."""
+        return {"id": self.id, "exam_id": self.exam_id, "thi_sinh": self.thi_sinh,
+                "diem": self.diem, "chi_tiet": self.chi_tiet, "thoi_gian": self.thoi_gian}
+
+    @staticmethod
+    def from_dict(data):
+        """Tạo kết quả từ dữ liệu JSON."""
+        return Result(data["id"], data["exam_id"], data["thi_sinh"],
+                      data.get("diem", 0.0), data.get("chi_tiet", []),
+                      data.get("thoi_gian", ""))
+
+    def thong_ke_chu_de(self):
+        """Tính tỷ lệ đúng theo chủ đề từ chi_tiet.
+
+        Mỗi dòng chi_tiet cần có topic_id và dung (True/False).
+        """
+        thong_ke = {}
+        for dong in self.chi_tiet:
+            ma = dong.get("topic_id")
+            if not ma:
+                continue
+            if ma not in thong_ke:
+                thong_ke[ma] = {"so_cau": 0, "so_dung": 0, "ty_le_dung": 0.0}
+            thong_ke[ma]["so_cau"] += 1
+            if dong.get("dung"):
+                thong_ke[ma]["so_dung"] += 1
+        for so_lieu in thong_ke.values():
+            so_lieu["ty_le_dung"] = 100 * so_lieu["so_dung"] / so_lieu["so_cau"]
+        return thong_ke

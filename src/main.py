@@ -1,11 +1,5 @@
 # -*- coding: utf-8 -*-
-"""
-Đề tài 7 - Hệ thống quản lý ngân hàng câu hỏi
-Điểm khởi động ứng dụng (entry point).
-
-TODO: Khởi tạo cửa sổ Tkinter chính và nạp giao diện.
-Hiện tại chỉ là khung placeholder - chưa cài đặt logic.
-"""
+"""Điểm khởi động ứng dụng quản lý ngân hàng câu hỏi."""
 
 import sys
 
@@ -17,9 +11,21 @@ except AttributeError:
 
 
 def main() -> None:
-    """Hàm chạy chính của ứng dụng."""
-    # TODO: import và khởi chạy MainWindow từ src.views
-    print("Hệ thống quản lý ngân hàng câu hỏi - môi trường đã sẵn sàng.")
+    """Hiện đăng nhập rồi mở trang theo quyền người dùng."""
+    from src.services.auth import QuanLyTaiKhoan
+    from src.views.login_window import LoginWindow
+    from src.views.main_window import MainWindow
+
+    quan_ly = QuanLyTaiKhoan()
+    while True:
+        dang_nhap = LoginWindow(quan_ly)
+        dang_nhap.mainloop()
+        if dang_nhap.nguoi_dung is None:
+            break
+        cua_so = MainWindow(dang_nhap.nguoi_dung, quan_ly)
+        cua_so.mainloop()
+        if not cua_so.dang_xuat:
+            break
 
 
 if __name__ == "__main__":

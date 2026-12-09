@@ -26,3 +26,7 @@ exports/*
 
 # Log
 *.log
+
+# Tài khoản và dữ liệu riêng trên máy
+data/accounts.json
+data/question_bank.json
