@@ -4,7 +4,9 @@ Created on Wed Oct 14 20:35:01 2026
 
 @author: nguyenlechibao
 """
-
+from src.services.question_bank import QuestionBank
+from src.utils.storage import load
+from pathlib import Path
 from math import isfinite
 from numbers import Real
 from pathlib import Path
@@ -299,6 +301,97 @@ class QuestionBank:
             loi.extend(self._loi_cau_hoi(cau, bo_qua_id=cau.id))
         return loi
 
+        self.txt_ma.insert(0, cau.id)
+        self.txt_ma.configure(state="disabled")
+
+        for hien_thi, ma_chu_de in self.map_chu_de.items():
+            if ma_chu_de == cau.topic_id:
+                self.cbo_chu_de.set(hien_thi)
+                break
+
+        self.cbo_muc_do.set(cau.muc_do)
+        self.txt_diem.delete(0, "end")
+        self.txt_diem.insert(0, str(cau.diem))
+        self.txt_noi_dung.insert("1.0", cau.noi_dung)
+
+        loai = getattr(cau, "LOAI", "single")
+        if loai == "multiple":
+            self.cbo_loai.set("Nhiều đáp án (multiple)")
+        elif loai == "fill":
+            self.cbo_loai.set("Điền khuyết (fill)")
+        else:
+            self.cbo_loai.set("Một đáp án (single)")
+
+        self._doi_loai_cau_hoi()
+
+        # Xoa cac dong mac dinh va nap lai phuong an cu.
+        for dong in list(self.ds_phuong_an):
+            dong["khung"].destroy()
+        self.ds_phuong_an.clear()
+
+        for pa in cau.options:
+            self._tao_mot_phuong_an(co_dap_an=pa.is_dung)
+            self.ds_phuong_an[-1]["noi_dung"].set(pa.noi_dung)
+
+    # --------------------------------------------------
+    # XEM TRUOC / LAM MOI
+    # --------------------------------------------------
+    def xem_truoc(self):
+        try:
+            du_lieu = self._lay_du_lieu()
+            ma, topic_id, noi_dung, muc_do, diem, options, loai = du_lieu
+
+            ket_qua = (
+                f"Mã câu hỏi: {ma}\n"
+                f"Chủ đề: {topic_id}\n"
+                f"Mức độ: {muc_do}\n"
+                f"Điểm: {diem}\n\n"
+                f"Nội dung:\n{noi_dung}\n\n"
+                "Các phương án:\n"
+            )
+
+            for i, pa in enumerate(options, start=1):
+                dau = "[ĐÚNG]" if pa.is_dung else ""
+                ket_qua += f"{i}. {pa.noi_dung} {dau}\n"
+
+            messagebox.showinfo("Xem trước câu hỏi", ket_qua)
+
+        except Exception as loi:
+            messagebox.showerror("Không thể xem trước", str(loi))
+
+    def lam_moi(self):
+        self.dang_sua = False
+
+        self.txt_ma.configure(state="normal")
+        self.txt_ma.delete(0, "end")
+        self.txt_diem.delete(0, "end")
+        self.txt_diem.insert(0, "1")
+        self.txt_noi_dung.delete("1.0", "end")
+
+        if self.cbo_chu_de["values"]:
+            self.cbo_chu_de.current(0)
+
+        self.cbo_muc_do.set("De")
+        self.cbo_loai.set("Một đáp án (single)")
+        self._doi_loai_cau_hoi()
+
+
+# ------------------------------------------------------
+# CHAY THU GIAO DIEN
+# ------------------------------------------------------
+if __name__ == "__main__":
+    
+
+    ngan_hang = load(Path("data/TestFileJSON.JSON"))
+
+    root = tk.Tk()
+    root.title("Question Editor")
+    root.geometry("850x700")
+
+    giao_dien = QuestionEditor(root, ngan_hang)
+    giao_dien.pack(fill="both", expand=True)
+
+    root.mainloop()
 
 
 # Trỏ chính xác đến file JSON nằm trong thư mục data ở gốc dự án
