@@ -1,17 +1,14 @@
 # -*- coding: utf-8 -*-
 """
 Giao dien soan cau hoi - QuestionEditor
-Dat file: src/ui/question_editor.py
 
 Can co cac entity:
 Subject, Topic, Option, CauHoiMotDapAn,
 CauHoiNhieuDapAn, CauHoiDienKhuyet
 va QuestionBank trong src/services/question_bank.py.
 """
-from src.services.question_bank import QuestionBank
-from src.utils.storage import load
-from pathlib import Path
 import tkinter as tk
+import random
 from tkinter import ttk, messagebox
 
 from src.models.entities import (
@@ -25,15 +22,16 @@ from src.models.entities import (
 class QuestionEditor(tk.Frame):
     """Giao dien dung chung cho them moi va chinh sua cau hoi."""
 
-    def __init__(self, parent, question_bank):
+    def __init__(self, parent, question_bank, sau_khi_luu=None):
         super().__init__(parent, padx=12, pady=12)
         self.bank = question_bank
+        self.sau_khi_luu = sau_khi_luu
         self.dang_sua = False
         self.ds_phuong_an = []
 
         self._tao_giao_dien()
         self._nap_chu_de()
-        self._doi_loai_cau_hoi()
+        self.lam_moi()
 
     # --------------------------------------------------
     # TAO GIAO DIEN
@@ -49,7 +47,7 @@ class QuestionEditor(tk.Frame):
         )
         khung_thong_tin.pack(fill="x", pady=5)
 
-        ttk.Label(khung_thong_tin, text="Mã câu hỏi:").grid(
+        ttk.Label(khung_thong_tin, text="Mã câu hỏi (tự tạo):").grid(
             row=0, column=0, sticky="w", padx=5, pady=5
         )
         self.txt_ma = ttk.Entry(khung_thong_tin, width=25)
@@ -228,6 +226,13 @@ class QuestionEditor(tk.Frame):
     # --------------------------------------------------
     # LAY DU LIEU VA KIEM TRA
     # --------------------------------------------------
+    def tao_ma_cau_hoi(self):
+        """Tạo mã Q ngẫu nhiên chưa có trong ngân hàng câu hỏi."""
+        while True:
+            ma = "Q" + str(random.randint(1, 999999))
+            if self.bank.tim_cau_hoi(ma) is None:
+                return ma
+
     def _lay_du_lieu(self):
         ma = self.txt_ma.get().strip()
         noi_dung = self.txt_noi_dung.get("1.0", "end").strip()
@@ -235,7 +240,7 @@ class QuestionEditor(tk.Frame):
         chu_de_hien_thi = self.cbo_chu_de.get()
 
         if not ma:
-            raise ValueError("Vui lòng nhập mã câu hỏi.")
+            raise ValueError("Không thể tạo mã câu hỏi.")
         if not chu_de_hien_thi:
             raise ValueError("Vui lòng chọn chủ đề.")
         if not noi_dung:
@@ -256,7 +261,7 @@ class QuestionEditor(tk.Frame):
 
             options.append(
                 Option(
-                    id=f"{ma}_A{i}",
+                    id=f"O{i}",
                     noi_dung=noi_dung_pa,
                     is_dung=dong["is_dung"].get()
                 )
@@ -294,6 +299,12 @@ class QuestionEditor(tk.Frame):
     # --------------------------------------------------
     def luu_cau_hoi(self):
         try:
+            # Nếu một cửa sổ khác vừa dùng mã này, tạo mã mới trước khi lưu.
+            if not self.dang_sua and self.bank.tim_cau_hoi(self.txt_ma.get()) is not None:
+                self.txt_ma.configure(state="normal")
+                self.txt_ma.delete(0, "end")
+                self.txt_ma.insert(0, self.tao_ma_cau_hoi())
+                self.txt_ma.configure(state="readonly")
             du_lieu = self._lay_du_lieu()
             cau_hoi = self._tao_doi_tuong_cau_hoi(du_lieu)
 
@@ -304,6 +315,8 @@ class QuestionEditor(tk.Frame):
                 self.bank.them_cau_hoi(cau_hoi)
                 messagebox.showinfo("Thành công", "Đã thêm câu hỏi.")
 
+            if self.sau_khi_luu is not None:
+                self.sau_khi_luu()
             self.lam_moi()
 
         except Exception as loi:
@@ -317,11 +330,13 @@ class QuestionEditor(tk.Frame):
             messagebox.showerror("Lỗi", "Không tìm thấy câu hỏi.")
             return
 
-        self.lam_moi()
+        self.lam_moi(tao_ma=False)
         self.dang_sua = True
 
+        self.txt_ma.configure(state="normal")
+        self.txt_ma.delete(0, "end")
         self.txt_ma.insert(0, cau.id)
-        self.txt_ma.configure(state="disabled")
+        self.txt_ma.configure(state="readonly")
 
         for hien_thi, ma_chu_de in self.map_chu_de.items():
             if ma_chu_de == cau.topic_id:
@@ -378,11 +393,15 @@ class QuestionEditor(tk.Frame):
         except Exception as loi:
             messagebox.showerror("Không thể xem trước", str(loi))
 
-    def lam_moi(self):
+    def lam_moi(self, tao_ma=True):
+        """Xóa form và chuẩn bị mã mới khi thêm câu hỏi."""
         self.dang_sua = False
 
         self.txt_ma.configure(state="normal")
         self.txt_ma.delete(0, "end")
+        if tao_ma:
+            self.txt_ma.insert(0, self.tao_ma_cau_hoi())
+        self.txt_ma.configure(state="readonly")
         self.txt_diem.delete(0, "end")
         self.txt_diem.insert(0, "1")
         self.txt_noi_dung.delete("1.0", "end")
@@ -399,9 +418,11 @@ class QuestionEditor(tk.Frame):
 # CHAY THU GIAO DIEN
 # ------------------------------------------------------
 if __name__ == "__main__":
-    
+    from pathlib import Path
+    from src.utils.storage import load
 
-    ngan_hang = load(Path("data/TestFileJSON.JSON"))
+    duong_dan = Path(__file__).resolve().parents[2] / "data" / "samples" / "question_bank_sample.json"
+    ngan_hang = load(duong_dan)
 
     root = tk.Tk()
     root.title("Question Editor")

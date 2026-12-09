@@ -331,12 +331,15 @@ class Exam:
         danh_sach_cau : danh sách id câu hỏi theo đúng thứ tự trong đề
     """
 
-    def __init__(self, id, ten_de="Đề kiểm tra", seed=None, matrix=None, danh_sach_cau=None):
+    def __init__(self, id, ten_de="Đề kiểm tra", seed=None, matrix=None,
+                 danh_sach_cau=None, cac_cau=None, thu_tu_phuong_an=None):
         self.id = id
         self.ten_de = ten_de
         self.seed = seed
         self.matrix = matrix if matrix is not None else []
         self.danh_sach_cau = danh_sach_cau if danh_sach_cau is not None else []
+        self.cac_cau = cac_cau if cac_cau is not None else []
+        self.thu_tu_phuong_an = thu_tu_phuong_an if thu_tu_phuong_an is not None else {}
 
     def to_dict(self):
         """Chuyển object -> dict để lưu JSON (đủ để tái lập đề)."""
@@ -346,16 +349,21 @@ class Exam:
             "seed": self.seed,
             "matrix": self.matrix,
             "danh_sach_cau": list(self.danh_sach_cau),
+            "cau_hoi": [cau.to_dict() for cau in self.cac_cau],
+            "thu_tu_phuong_an": self.thu_tu_phuong_an,
         }
 
     @staticmethod
     def from_dict(data):
+        cac_cau = [tao_cau_hoi_tu_dict(cau) for cau in data.get("cau_hoi", [])]
         return Exam(
             id=data["id"],
             ten_de=data.get("ten_de", "Đề kiểm tra"),
             seed=data.get("seed"),
             matrix=data.get("matrix", []),
             danh_sach_cau=data.get("danh_sach_cau", []),
+            cac_cau=cac_cau,
+            thu_tu_phuong_an=data.get("thu_tu_phuong_an", {}),
         )
 
     def __repr__(self):

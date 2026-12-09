@@ -20,6 +20,67 @@
         { "id": "O3", "noi_dung": "float", "is_dung": false },
         { "id": "O4", "noi_dung": "bool", "is_dung": false }
       ]
+    },
+    {
+      "id": "Q02",
+      "topic_id": "T01",
+      "noi_dung": "Những kiểu nào có thể lưu số trong Python?",
+      "muc_do": "De",
+      "loai_cau": "multiple",
+      "diem": 1,
+      "options": [
+        { "id": "O1", "noi_dung": "int", "is_dung": true },
+        { "id": "O2", "noi_dung": "float", "is_dung": true },
+        { "id": "O3", "noi_dung": "str", "is_dung": false }
+      ]
+    },
+    {
+      "id": "Q03",
+      "topic_id": "T01",
+      "noi_dung": "Điền từ khóa dùng để định nghĩa hàm trong Python.",
+      "muc_do": "TrungBinh",
+      "loai_cau": "fill",
+      "diem": 1,
+      "options": [
+        { "id": "O1", "noi_dung": "def", "is_dung": true }
+      ]
+    },
+    {
+      "id": "Q04",
+      "topic_id": "T01",
+      "noi_dung": "Giá trị của bool([]) là gì?",
+      "muc_do": "Kho",
+      "loai_cau": "single",
+      "diem": 1,
+      "options": [
+        { "id": "O1", "noi_dung": "True", "is_dung": false },
+        { "id": "O2", "noi_dung": "False", "is_dung": true }
+      ]
+    },
+    {
+      "id": "Q05",
+      "topic_id": "T02",
+      "noi_dung": "Từ khóa nào dùng để lặp qua một danh sách?",
+      "muc_do": "De",
+      "loai_cau": "single",
+      "diem": 1,
+      "options": [
+        { "id": "O1", "noi_dung": "for", "is_dung": true },
+        { "id": "O2", "noi_dung": "if", "is_dung": false }
+      ]
+    },
+    {
+      "id": "Q06",
+      "topic_id": "T02",
+      "noi_dung": "Lệnh nào điều khiển vòng lặp?",
+      "muc_do": "TrungBinh",
+      "loai_cau": "multiple",
+      "diem": 1,
+      "options": [
+        { "id": "O1", "noi_dung": "break", "is_dung": true },
+        { "id": "O2", "noi_dung": "continue", "is_dung": true },
+        { "id": "O3", "noi_dung": "import", "is_dung": false }
+      ]
     }
   ],
   "exams": [],

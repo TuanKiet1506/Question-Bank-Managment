@@ -10,6 +10,7 @@ Chuc nang:
 """
 import json
 import random
+import copy
 from pathlib import Path
 
 try:
@@ -19,6 +20,7 @@ except ModuleNotFoundError:
 
 # Nhan hien thi cho cac phuong an: A, B, C, D, ...
 NHAN = ["A", "B", "C", "D", "E", "F", "G", "H"]
+CAC_MUC_DO = ("De", "TrungBinh", "Kho")
 
 
 class ExamGenerator:
@@ -48,7 +50,12 @@ class ExamGenerator:
 
             # Lay cac cau phu hop, bo nhung cau da chon o dong truoc (tranh trung)
             nguon = []
-            for cau in self.bank.loc_cau_hoi(topic_id=dong.get("topic_id"), muc_do=muc_do):
+            # Sắp theo mã để cùng seed cho cùng bộ câu hỏi luôn ra cùng đề.
+            cac_cau = sorted(
+                self.bank.loc_cau_hoi(topic_id=dong.get("topic_id"), muc_do=muc_do),
+                key=lambda cau: cau.id,
+            )
+            for cau in cac_cau:
                 if cau.id not in da_chon_id:
                     nguon.append(cau)
 
@@ -80,12 +87,15 @@ class ExamGenerator:
             danh_sach_cau_id.append(cau.id)
 
         exam = Exam(ma_de, ten_de, seed, matrix, danh_sach_cau_id)
-        exam.cac_cau = da_chon                       # luu them de xuat file
+        # Giữ bản chụp câu hỏi để đề đã tạo không đổi khi ngân hàng được sửa.
+        exam.cac_cau = copy.deepcopy(da_chon)
         exam.thu_tu_phuong_an = thu_tu_phuong_an
         return exam
 
     def tai_lap_de(self, exam):
         """Tai lap lai dung mot de cu tu seed + ma tran da luu."""
+        if exam.cac_cau:
+            return exam
         return self.sinh_de(exam.matrix, seed=exam.seed,
                             ten_de=exam.ten_de, ma_de=exam.id)
 
