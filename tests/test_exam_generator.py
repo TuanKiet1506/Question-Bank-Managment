@@ -49,7 +49,7 @@ def build_bank():
             c = CauHoiNhieuDapAn(qid, topic, f"Câu hỏi {qid}?", muc_do, 1.0,
                                  [_opt(1, True), _opt(2, True), _opt(3), _opt(4)])
         else:
-            c = CauHoiDienKhuyet(qid, topic, f"Câu hỏi {qid}?", muc_do, 1.0,
+            c = CauHoiDienKhuyet(qid, topic, f"Câu hỏi {qid}: ___?", muc_do, 1.0,
                                  [_opt(1, True)])
         bank.them_cau_hoi(c)
 

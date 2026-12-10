@@ -10,6 +10,7 @@ from pathlib import Path
 
 DUONG_DAN_TAI_KHOAN = Path(__file__).resolve().parents[2] / "data" / "accounts.json"
 CAC_QUYEN = ("sinh_vien", "giang_vien", "admin")
+MAT_KHAU_MAC_DINH = "123456"
 
 
 class QuanLyTaiKhoan:
@@ -46,7 +47,7 @@ class QuanLyTaiKhoan:
                                        bytes.fromhex(muoi), 120000)
         return du_lieu.hex()
 
-    def them_tai_khoan(self, ten, mat_khau, quyen):
+    def them_tai_khoan(self, ten, mat_khau, quyen, can_doi_mat_khau=False):
         """Tạo tài khoản mới nếu tên chưa được dùng."""
         ten = ten.strip()
         if not ten or not mat_khau:
@@ -57,8 +58,13 @@ class QuanLyTaiKhoan:
             raise ValueError("Tên đăng nhập đã tồn tại.")
         muoi = secrets.token_hex(16)
         self.tai_khoan.append({"ten": ten, "quyen": quyen, "muoi": muoi,
-                              "mat_khau": self.ma_hoa_mat_khau(mat_khau, muoi)})
+                              "mat_khau": self.ma_hoa_mat_khau(mat_khau, muoi),
+                              "can_doi_mat_khau": can_doi_mat_khau})
         self.luu()
+
+    def them_tai_khoan_mac_dinh(self, ten, quyen):
+        """Tạo tài khoản với mật khẩu 123456 và yêu cầu đổi ở lần đầu."""
+        self.them_tai_khoan(ten, MAT_KHAU_MAC_DINH, quyen, can_doi_mat_khau=True)
 
     def dang_nhap(self, ten, mat_khau):
         """Trả về tài khoản khi tên và mật khẩu đúng."""
@@ -74,12 +80,15 @@ class QuanLyTaiKhoan:
         """Đổi mật khẩu khi người dùng nhập đúng mật khẩu cũ."""
         if self.dang_nhap(ten, mat_khau_cu) is None:
             raise ValueError("Mật khẩu hiện tại không đúng.")
-        if not mat_khau_moi:
-            raise ValueError("Mật khẩu mới không được để trống.")
+        if len(mat_khau_moi) < 8:
+            raise ValueError("Mật khẩu mới phải có ít nhất 8 ký tự.")
+        if mat_khau_moi == mat_khau_cu:
+            raise ValueError("Mật khẩu mới phải khác mật khẩu cũ.")
         tai_khoan = self.tim_tai_khoan(ten)
         muoi = secrets.token_hex(16)
         tai_khoan["muoi"] = muoi
         tai_khoan["mat_khau"] = self.ma_hoa_mat_khau(mat_khau_moi, muoi)
+        tai_khoan["can_doi_mat_khau"] = False
         self.luu()
 
     def xoa_tai_khoan(self, ten):

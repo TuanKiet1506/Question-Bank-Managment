@@ -9,11 +9,11 @@ import tempfile
 from pathlib import Path
 
 try:
-    from src.models.entities import Subject, Topic, Option, CauHoiMotDapAn
+    from src.models.entities import Subject, Topic, Option, CauHoiMotDapAn, CauHoiDienKhuyet
     from src.services.question_bank import QuestionBank
     from src.utils import storage
 except ModuleNotFoundError:
-    from models.entities import Subject, Topic, Option, CauHoiMotDapAn
+    from models.entities import Subject, Topic, Option, CauHoiMotDapAn, CauHoiDienKhuyet
     from services.question_bank import QuestionBank
     from utils import storage
 
@@ -75,6 +75,31 @@ def test_ma_phuong_an_sai_dinh_dang():
     except ValueError as e:
         assert "dinh dang" in str(e).lower()
     print("PASS test_ma_phuong_an_sai_dinh_dang")
+
+
+def test_cau_dien_khuyet_can_co_cho_trong():
+    bank = _bank_co_ban()
+    dap_an = [Option("O1", "while True:", True)]
+    cau = CauHoiDienKhuyet("Q01", "T01", "Là một vòng lặp vô hạn", "De", 1.0, dap_an)
+    try:
+        bank.them_cau_hoi(cau)
+        assert False, "Phải báo lỗi khi thiếu ___"
+    except ValueError as loi:
+        assert "___" in str(loi)
+
+    cau.noi_dung = "_______ abcd _______"
+    try:
+        bank.them_cau_hoi(cau)
+        assert False, "Phải báo lỗi khi có 2 chỗ trống"
+    except ValueError as loi:
+        assert "đúng 1 chỗ trống" in str(loi)
+
+    cau.noi_dung = "_______ là một vòng lặp vô hạn"
+    bank.them_cau_hoi(cau)
+    assert bank.tim_cau_hoi("Q01") is cau
+
+    cau.noi_dung = "___ là một vòng lặp vô hạn"
+    assert cau.kiem_tra_hop_le() == []
 
 
 # ---------------- STORAGE ----------------

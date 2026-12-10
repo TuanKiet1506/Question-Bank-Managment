@@ -40,13 +40,60 @@ class LoginWindow(tk.Tk):
 
     def dang_nhap(self):
         """Kiểm tra tài khoản rồi chuyển sang màn hình theo quyền."""
+        mat_khau = self.o_mat_khau.get()
         try:
-            nguoi_dung = self.quan_ly.dang_nhap(self.o_ten.get(), self.o_mat_khau.get())
+            nguoi_dung = self.quan_ly.dang_nhap(self.o_ten.get(), mat_khau)
         except (ValueError, KeyError):
             nguoi_dung = None
         if nguoi_dung is None:
             messagebox.showerror("Đăng nhập thất bại", "Tên đăng nhập hoặc mật khẩu không đúng.")
             self.o_mat_khau.delete(0, "end")
             return
+        # Tài khoản mới phải đổi mật khẩu ban đầu trước khi vào màn hình chính.
+        if nguoi_dung.get("can_doi_mat_khau", False):
+            if not self.doi_mat_khau_lan_dau(nguoi_dung["ten"], mat_khau):
+                self.o_mat_khau.delete(0, "end")
+                return
         self.nguoi_dung = nguoi_dung
         self.destroy()
+
+    def doi_mat_khau_lan_dau(self, ten, mat_khau_ban_dau):
+        """Hiện form bắt buộc đổi mật khẩu; trả về True khi đổi thành công."""
+        cua_so = tk.Toplevel(self)
+        cua_so.title("Đổi mật khẩu lần đầu")
+        cua_so.resizable(False, False)
+        cua_so.transient(self)
+        khung = ttk.Frame(cua_so, padding=20)
+        khung.pack()
+        ttk.Label(khung, text="Bạn phải đổi mật khẩu ban đầu trước khi sử dụng.").grid(
+            row=0, column=0, columnspan=2, pady=(0, 15))
+        ttk.Label(khung, text="Mật khẩu mới:").grid(row=1, column=0, sticky="w", pady=5)
+        o_moi = ttk.Entry(khung, width=28, show="*")
+        o_moi.grid(row=1, column=1, pady=5)
+        ttk.Label(khung, text="Nhập lại mật khẩu:").grid(row=2, column=0, sticky="w", pady=5)
+        o_nhap_lai = ttk.Entry(khung, width=28, show="*")
+        o_nhap_lai.grid(row=2, column=1, pady=5)
+
+        self.da_doi_mat_khau = False
+
+        def xac_nhan():
+            """Kiểm tra hai ô rồi lưu mật khẩu mới."""
+            mat_khau_moi = o_moi.get()
+            if mat_khau_moi != o_nhap_lai.get():
+                messagebox.showerror("Không thể đổi mật khẩu", "Hai mật khẩu mới không khớp.", parent=cua_so)
+                return
+            try:
+                self.quan_ly.doi_mat_khau(ten, mat_khau_ban_dau, mat_khau_moi)
+            except ValueError as loi:
+                messagebox.showerror("Không thể đổi mật khẩu", str(loi), parent=cua_so)
+                return
+            self.da_doi_mat_khau = True
+            cua_so.destroy()
+
+        ttk.Button(khung, text="Đổi mật khẩu", command=xac_nhan).grid(
+            row=3, column=0, columnspan=2, pady=(15, 0))
+        cua_so.bind("<Return>", lambda event: xac_nhan())
+        cua_so.grab_set()
+        o_moi.focus_set()
+        self.wait_window(cua_so)
+        return self.da_doi_mat_khau

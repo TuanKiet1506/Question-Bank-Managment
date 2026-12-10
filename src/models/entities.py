@@ -18,6 +18,13 @@ mà KHÔNG cần biết đó là loại câu nào.
 Lưu ý: Exam (Đề thi) và Result (Kết quả) do cài đặt ở phần tạo đề/chấm điểm.
 """
 
+import re
+
+
+def dem_cho_trong(noi_dung):
+    """Đếm các vị trí điền, mỗi vị trí có ít nhất 3 dấu gạch dưới liền nhau."""
+    return len(re.findall(r"_{3,}", noi_dung))
+
 
 # =============================================================
 # 1) OPTION - Phương án trả lời
@@ -201,6 +208,9 @@ class CauHoiDienKhuyet(Question):
 
     def kiem_tra_hop_le(self):
         loi = super().kiem_tra_hop_le()
+        # Mỗi câu chỉ có một vị trí để người làm bài điền đáp án.
+        if dem_cho_trong(self.noi_dung) != 1:
+            loi.append(f"Câu {self.id}: câu điền khuyết phải có đúng 1 chỗ trống (___).")
         if len(self.dap_an_dung()) < 1:
             loi.append(f"Câu {self.id}: cần ít nhất 1 đáp án đúng để so khớp.")
         return loi

@@ -2,6 +2,7 @@
 """Giao diện chính của ngân hàng câu hỏi."""
 
 import tkinter as tk
+import json
 from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
 import random
@@ -531,8 +532,22 @@ class MainWindow(tk.Tk):
         if not duong_dan:
             return
         try:
+            noi_dung = json.loads(Path(duong_dan).read_text(encoding="utf-8"))
+            if not isinstance(noi_dung, dict):
+                raise ValueError("File JSON phải chứa một đối tượng ngân hàng câu hỏi.")
+            for ten in ("subjects", "topics", "questions"):
+                if not isinstance(noi_dung.get(ten), list):
+                    raise ValueError("File JSON cần có danh sách '" + ten + "'.")
             bank = storage.load(duong_dan)
-        except (OSError, ValueError, KeyError, TypeError) as loi:
+            so_chu_de = sum(len(mon.chu_de) for mon in bank.subjects)
+            if (len(bank.subjects) != len(noi_dung["subjects"])
+                    or so_chu_de != len(noi_dung["topics"])
+                    or len(bank._tat_ca_cau_hoi()) != len(noi_dung["questions"])):
+                raise ValueError("Có chủ đề hoặc câu hỏi không thuộc môn/chủ đề nào.")
+            loi_du_lieu = bank.kiem_tra_toan_bo()
+            if loi_du_lieu:
+                raise ValueError("\n".join(loi_du_lieu))
+        except (OSError, UnicodeError, ValueError, KeyError, TypeError) as loi:
             messagebox.showerror("Lỗi mở file", str(loi))
             return
         self.bank = bank

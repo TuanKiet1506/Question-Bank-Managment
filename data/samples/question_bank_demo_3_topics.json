@@ -1,0 +1,95 @@
+{
+  "subjects": [
+    {
+      "id": "S10",
+      "ten_mon": "Tin học cơ bản",
+      "mo_ta": "Ngân hàng câu hỏi dùng để demo chức năng mở file"
+    }
+  ],
+  "topics": [
+    {
+      "id": "T10",
+      "subject_id": "S10",
+      "ten_chu_de": "Biến và kiểu dữ liệu"
+    },
+    {
+      "id": "T11",
+      "subject_id": "S10",
+      "ten_chu_de": "Câu lệnh điều kiện"
+    },
+    {
+      "id": "T12",
+      "subject_id": "S10",
+      "ten_chu_de": "Vòng lặp"
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q10",
+      "topic_id": "T10",
+      "noi_dung": "Kiểu dữ liệu nào dùng để lưu số nguyên trong Python?",
+      "muc_do": "De",
+      "loai_cau": "single",
+      "diem": 1,
+      "options": [
+        {
+          "id": "O1",
+          "noi_dung": "int",
+          "is_dung": true
+        },
+        {
+          "id": "O2",
+          "noi_dung": "str",
+          "is_dung": false
+        },
+        {
+          "id": "O3",
+          "noi_dung": "float",
+          "is_dung": false
+        }
+      ]
+    },
+    {
+      "id": "Q11",
+      "topic_id": "T11",
+      "noi_dung": "Những toán tử nào có thể dùng để so sánh hai giá trị?",
+      "muc_do": "TrungBinh",
+      "loai_cau": "multiple",
+      "diem": 1,
+      "options": [
+        {
+          "id": "O1",
+          "noi_dung": "==",
+          "is_dung": true
+        },
+        {
+          "id": "O2",
+          "noi_dung": ">",
+          "is_dung": true
+        },
+        {
+          "id": "O3",
+          "noi_dung": "=",
+          "is_dung": false
+        }
+      ]
+    },
+    {
+      "id": "Q12",
+      "topic_id": "T12",
+      "noi_dung": "___ là từ khóa dùng để thoát khỏi vòng lặp ngay lập tức.",
+      "muc_do": "Kho",
+      "loai_cau": "fill",
+      "diem": 1,
+      "options": [
+        {
+          "id": "O1",
+          "noi_dung": "break",
+          "is_dung": true
+        }
+      ]
+    }
+  ],
+  "exams": [],
+  "results": []
+}

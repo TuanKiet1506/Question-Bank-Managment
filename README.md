@@ -31,7 +31,11 @@ Lần chạy đầu tiên, chương trình tạo ba tài khoản mẫu trong `da
 | Sinh viên | `sinhvien` | `sinhvien123` |
 
 Nên đổi mật khẩu mẫu bằng menu **Tệp → Đổi mật khẩu** sau khi đăng nhập.
-Admin có thể thêm và xóa tài khoản trong trang **Tài khoản**. Giảng viên và
+Admin thêm tài khoản trong trang **Tài khoản** bằng cách nhập tên đăng nhập và
+chọn quyền. Mật khẩu ban đầu của tài khoản mới là `123456`.
+Người dùng phải đổi mật khẩu này ở lần đăng nhập đầu trước khi vào màn hình chính.
+Tài khoản đã tồn tại trước thay đổi này không bị yêu cầu đổi mật khẩu. Admin cũng
+có thể xóa tài khoản trong trang **Tài khoản**. Giảng viên và
 admin có thể quản lý câu hỏi, tạo đề và xuất đề/đáp án ra file TXT. Sinh viên
 thấy danh sách đề ở trang **Làm bài**, nộp bài rồi xem kết quả của chính mình.
 

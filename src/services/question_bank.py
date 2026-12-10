@@ -308,6 +308,23 @@ class QuestionBank:
         loi = []
         tat_ca = self._tat_ca_cau_hoi()
 
+        # Mã môn, chủ đề, đề và kết quả phải duy nhất để Treeview hiển thị được.
+        cac_nhom = [
+            ("mon", [mon.id for mon in self.subjects]),
+            ("chu de", [chu_de.id for mon in self.subjects for chu_de in mon.chu_de]),
+            ("de thi", [de.id for de in self.exams]),
+            ("ket qua", [ket_qua.id for ket_qua in self.results]),
+        ]
+        for ten_nhom, cac_ma in cac_nhom:
+            da_gap = []
+            for ma in cac_ma:
+                if ma in da_gap:
+                    thong_bao = f"Ma {ten_nhom} '{ma}' bi trung."
+                    if thong_bao not in loi:
+                        loi.append(thong_bao)
+                else:
+                    da_gap.append(ma)
+
         # Kiem tra trung ma cau hoi tren toan ngan hang.
         da_gap, trung = set(), set()
         for cau in tat_ca:

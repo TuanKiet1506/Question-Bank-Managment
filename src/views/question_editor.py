@@ -15,7 +15,8 @@ from src.models.entities import (
     Option,
     CauHoiMotDapAn,
     CauHoiNhieuDapAn,
-    CauHoiDienKhuyet
+    CauHoiDienKhuyet,
+    dem_cho_trong
 )
 
 
@@ -81,6 +82,9 @@ class QuestionEditor(tk.Frame):
         ttk.Label(self, text="Nội dung câu hỏi:").pack(anchor="w", pady=(8, 3))
         self.txt_noi_dung = tk.Text(self, height=4, wrap="word")
         self.txt_noi_dung.pack(fill="x")
+        ttk.Label(
+            self, text="Câu điền khuyết: dùng đúng 1 chỗ trống (___) để chỉ vị trí cần điền."
+        ).pack(anchor="w", pady=(3, 0))
 
         khung_loai = ttk.Frame(self)
         khung_loai.pack(fill="x", pady=8)
@@ -268,6 +272,8 @@ class QuestionEditor(tk.Frame):
             )
 
         loai = self._lay_loai()
+        if loai == "fill" and dem_cho_trong(noi_dung) != 1:
+            raise ValueError("Câu điền khuyết phải có đúng 1 chỗ trống (___). Ví dụ: ___ là một vòng lặp vô hạn.")
         so_dap_an_dung = sum(1 for pa in options if pa.is_dung)
 
         if loai == "single" and so_dap_an_dung != 1:
